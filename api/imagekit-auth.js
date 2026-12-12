@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 // Gera a assinatura de upload do ImageKit somente para a conta
 // administrativa do convite. A chave privada fica apenas nas variáveis
 // da Vercel e nunca é devolvida ao navegador.
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'augstose@gmail.com').toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'augstosr@gmail.com').toLowerCase();
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

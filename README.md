@@ -16,7 +16,7 @@ Site responsivo com animação de regar cerejas, visual Liquid Glass, sugestões
 3. Ative Authentication → Sign-in method → Email/Password.
 4. Em Authentication → Users, crie a conta administrativa.
 5. Crie o Cloud Firestore.
-6. Em Firestore Database → Rules, publique o conteúdo de `firestore.rules`. O e-mail de administração já está configurado para `augstose@gmail.com`; altere-o se necessário.
+6. Em Firestore Database → Rules, publique o conteúdo de `firestore.rules`. O e-mail de administração já está configurado para `augstosr@gmail.com`; altere-o se necessário.
 7. Na Vercel, configure as variáveis `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` e `FIREBASE_API_KEY` (a chave privada nunca vai para o navegador; `api/imagekit-auth.js` só assina upload para a conta administrativa).
 8. Acesse `/admin.html`, entre com a conta administrativa, envie a foto pelo botão de upload (vai direto para o ImageKit), preencha os detalhes e salve.
 9. A Vercel deverá publicar as mudanças após o commit no GitHub, se o repositório estiver conectado.

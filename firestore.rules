@@ -5,7 +5,7 @@ service cloud.firestore {
     // os detalhes da festa. Estar logado não basta.
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'augstose@gmail.com';
+        && request.auth.token.email == 'augstosr@gmail.com';
     }
 
     match /eventSettings/{docId} {
