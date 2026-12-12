@@ -21,9 +21,8 @@
 <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
 <button type="button" class="secondary" id="uploadBtn">Enviar foto</button>
 <img id="photoPreview" alt="Pré-visualização da foto" style="display:none;max-width:220px;border-radius:16px;margin-top:10px">
-<p class="hint">A foto é enviada direto para o ImageKit (JPG, PNG ou WebP, até 8 MB). Depois do envio, clique em "Salvar alterações".</p>
-<label for="photoUrl">Link público da foto (ImageKit)</label><input id="photoUrl" type="url" placeholder="https://ik.imagekit.io/seu_id/foto.jpg">
-<p class="hint">O link é preenchido automaticamente pelo upload. Você também pode colar um URL público manualmente.</p>
+<p class="hint">A foto é enviada direto para o ImageKit (JPG, PNG ou WebP, até 8 MB). O envio já salva a foto no convite automaticamente.</p>
+<input id="photoUrl" type="hidden">
 <button id="saveSettings">Salvar alterações</button><button class="secondary" id="logoutBtn">Sair</button><p class="status" id="settingsStatus" aria-live="polite"></p>
 </section>
 <section class="card"><h2>Confirmações de presença</h2>
@@ -75,10 +74,11 @@ const upRes=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method
 const upData=await upRes.json().catch(()=>null);
 if(!upRes.ok||!upData||!upData.url)throw new Error(upData&&upData.message?upData.message:'Falha no envio da foto.');
 $('photoUrl').value=upData.url;showPreview(upData.url);
-say('settingsStatus','Foto enviada! Agora clique em "Salvar alterações" para publicar no convite.');
+await saveSettingsRow();say('settingsStatus','Foto enviada e publicada no convite!');
 }catch(e){console.error(e);say('settingsStatus','Erro no upload: '+(e.message||'tente novamente.'))}
 finally{$('uploadBtn').disabled=false}};
-$('saveSettings').onclick=async()=>{if(!db)return;say('settingsStatus','Salvando…');try{const photoUrl=$('photoUrl').value.trim();if(photoUrl&&!/^https:\/\/ik\.imagekit\.io\//i.test(photoUrl)){say('settingsStatus','Use o upload acima ou um link público do ImageKit (ik.imagekit.io).');return}const row={eventDate:$('date').value.trim(),eventTime:$('time').value.trim(),eventPlace:$('place').value.trim(),welcomeText:$('welcome').value.trim(),photoUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection('eventSettings').doc('main').set(row,{merge:true});say('settingsStatus','Alterações salvas! Atualize o convite para conferir.')}catch(e){console.error('Erro ao salvar configurações:',e);say('settingsStatus','Erro ao salvar ('+(e.code||'sem código')+'): '+(e.message||'verifique Firebase e regras.'))}};
+async function saveSettingsRow(){const photoUrl=$('photoUrl').value.trim();if(photoUrl&&!/^https:\/\/ik\.imagekit\.io\//i.test(photoUrl))throw new Error('Foto inválida. Envie pelo botão de upload.');const row={eventDate:$('date').value.trim(),eventTime:$('time').value.trim(),eventPlace:$('place').value.trim(),welcomeText:$('welcome').value.trim(),photoUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection('eventSettings').doc('main').set(row,{merge:true})}
+$('saveSettings').onclick=async()=>{if(!db)return;say('settingsStatus','Salvando…');try{await saveSettingsRow();say('settingsStatus','Alterações salvas! Atualize o convite para conferir.')}catch(e){console.error('Erro ao salvar configurações:',e);say('settingsStatus','Erro ao salvar ('+(e.code||'sem código')+'): '+(e.message||'verifique Firebase e regras.'))}};
 function totalPeople(){return rsvpCache.reduce((sum,item)=>sum+1+(Array.isArray(item.companions)?item.companions.length:0),0)}
 function updateTotal(){say('rsvpTotal','Total de confirmados: '+totalPeople()+' pessoas')}
 function renderRsvps(){const list=$('rsvpList');list.replaceChildren();updateTotal();if(!rsvpCache.length){list.textContent='Ainda não há confirmações.';return}
