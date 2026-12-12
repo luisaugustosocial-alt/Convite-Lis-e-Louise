@@ -3,7 +3,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'COLOQUE_AQUI_O_EMAIL_ADMIN';
+        && request.auth.token.email == 'augstosr@gmail.com';
     }
     match /party-images/{allPaths=**} {
       allow read: if true;
